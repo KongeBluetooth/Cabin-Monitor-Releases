@@ -7,7 +7,7 @@ Go to **[Releases](../../releases)** and download from the newest one:
 
 | File | What it is |
 |------|------------|
-| `CabinMonitor-<version>.apk` | Android app (Android 12 or newer) |
+| `RemoteEnvironmentMonitor-<version>.apk` | Remote Environment Monitor app for Android (12 or newer) |
 | `cabin-firmware-<version>.bin` | Logger firmware, installed from the app over Bluetooth |
 
 ## Installing the app
@@ -19,7 +19,7 @@ Updates install over the old version and keep your settings.
 ## Updating the logger
 
 1. Download the firmware `.bin` to the phone.
-2. In the app, connect to the logger and open **Firmware**.
+2. In the Remote Environment Monitor app, connect to the logger and open **Firmware**.
 3. Choose the file and press **Flash**. Keep the phone near the logger
    until it says the update is done. The logger restarts by itself.
 
