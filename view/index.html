@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Monitor Viewer</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; background: #16181d; color: #e6e8eb; font: 16px/1.5 system-ui, sans-serif; }
+  .stripe { height: 8px; background: repeating-linear-gradient(135deg, #ffb300 0 12px, #16181d 12px 24px); }
+  main { max-width: 34rem; margin: 0 auto; padding: 1.25rem; }
+  .eyebrow { font: 12px ui-monospace, monospace; letter-spacing: .2em; color: #9aa3ad; text-transform: uppercase; }
+  h1 { margin: .1rem 0 1rem; font: 600 1.6rem ui-monospace, monospace; letter-spacing: .08em; color: #ffb300; text-transform: uppercase; overflow-wrap: anywhere; }
+  .panel { border: 1px solid #3a3f47; border-radius: 4px; background: #1f2228; padding: 1rem; margin-bottom: 1rem; }
+  .panel h2 { margin: 0 0 .5rem; font: 12px ui-monospace, monospace; letter-spacing: .2em; color: #9aa3ad; text-transform: uppercase; }
+  .panel p { margin: .25rem 0 .75rem; }
+  a.btn, button.btn { display: block; width: 100%; box-sizing: border-box; padding: .8rem 1rem; border-radius: 999px; border: 1px solid #ffb300;
+    font: 600 .95rem ui-monospace, monospace; letter-spacing: .12em; text-align: center; text-decoration: none; text-transform: uppercase; cursor: pointer; }
+  .primary { background: #ffb300; color: #000; }
+  .secondary { background: transparent; color: #ffb300; margin-top: .6rem; }
+  small { color: #9aa3ad; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<div class="stripe"></div>
+<main>
+  <div class="eyebrow">Remote Environment Monitor</div>
+  <h1 id="title">Monitor Viewer</h1>
+
+  <div class="panel" id="invite" hidden>
+    <h2>You've been given view-only access</h2>
+    <p>You can see this monitor's readings and graphs. You can't change the monitor.</p>
+  </div>
+
+  <div class="panel">
+    <h2>Step 1 · Get the app</h2>
+    <p>Monitor Viewer is a free Android app. Download it, open the file, and allow the install when your phone asks.</p>
+    <a class="btn primary" id="apk" href="https://github.com/KongeBluetooth/Cabin-Monitor-Releases/releases">Download Monitor Viewer</a>
+    <small id="ver"></small>
+  </div>
+
+  <div class="panel" id="open" hidden>
+    <h2>Step 2 · Open the monitor</h2>
+    <p>With the app installed, come back to this page and tap the button.</p>
+    <a class="btn primary" id="go" href="#">Open in Monitor Viewer</a>
+    <button class="btn secondary" id="copy" type="button">Copy link</button>
+    <small>If the button does nothing, copy the link and use Add from share link in the app.</small>
+  </div>
+
+  <div class="panel" id="none" hidden>
+    <h2>Step 2 · Open a share link</h2>
+    <p>Ask the monitor's owner to send you a share link from their app, then open it on this phone.</p>
+  </div>
+</main>
+<script>
+(function () {
+  // The monitor's details ride after the '#', which is never sent to this server.
+  var p = new URLSearchParams(location.hash.slice(1));
+  var c = p.get('c') || '', k = (p.get('k') || '').toUpperCase(), n = (p.get('n') || '').slice(0, 32);
+  var ok = /^\d{1,12}$/.test(c) && (k === '' || /^[A-Z0-9]{16}$/.test(k));
+  if (ok) {
+    var q = 'n=' + encodeURIComponent(n || ('Monitor ' + c)) + '&c=' + c + (k ? '&k=' + k : '');
+    document.getElementById('title').textContent = n || ('Monitor ' + c);
+    document.getElementById('go').href = 'remotemonitor://view?' + q;
+    document.getElementById('invite').hidden = false;
+    document.getElementById('open').hidden = false;
+    document.getElementById('copy').addEventListener('click', function () {
+      var b = this;
+      navigator.clipboard.writeText(location.href).then(function () { b.textContent = 'Copied'; });
+    });
+  } else {
+    document.getElementById('none').hidden = false;
+  }
+  // Point the download at the newest published Viewer build.
+  fetch('https://api.github.com/repos/KongeBluetooth/Cabin-Monitor-Releases/releases?per_page=30')
+    .then(function (r) { return r.ok ? r.json() : []; })
+    .then(function (list) {
+      for (var i = 0; i < list.length; i++) {
+        if (list[i].draft) continue;
+        var a = (list[i].assets || []).filter(function (x) { return /^monitor-viewer-.*\.apk$/.test(x.name); })[0];
+        if (a) {
+          document.getElementById('apk').href = a.browser_download_url;
+          document.getElementById('ver').textContent = a.name + ' · ' + (a.size / 1048576).toFixed(0) + ' MB';
+          return;
+        }
+      }
+    }).catch(function () {});
+})();
+</script>
+</body>
+</html>
