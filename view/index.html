@@ -36,18 +36,17 @@
   </div>
 
   <div class="panel">
-    <h2>Step 1 · Get the app</h2>
-    <p>Monitor Viewer is a free Android app. Download it, open the file, and allow the install when your phone asks.</p>
+    <h2 id="s1">Get the app</h2>
+    <p id="how">Monitor Viewer is a free Android app. Download it, open the file, and allow the install when your phone asks.</p>
     <a class="btn primary" id="apk" href="https://github.com/KongeBluetooth/Cabin-Monitor-Releases/releases">Download Monitor Viewer</a>
     <small id="ver"></small>
   </div>
 
   <div class="panel" id="open" hidden>
-    <h2>Step 2 · Open the monitor</h2>
-    <p>With the app installed, come back to this page and tap the button.</p>
-    <a class="btn primary" id="go" href="#">Open in Monitor Viewer</a>
+    <h2>Already have the app?</h2>
+    <a class="btn secondary" id="go" href="#">Open in Monitor Viewer</a>
     <button class="btn secondary" id="copy" type="button">Copy link</button>
-    <small>If the button does nothing, copy the link and use Add from share link in the app.</small>
+    <small>If the app opens empty, copy the link and use Add from share link in the app.</small>
   </div>
 
   <div class="panel" id="none" hidden>
@@ -60,6 +59,16 @@
   // The monitor's details ride after the '#', which is never sent to this server.
   var p = new URLSearchParams(location.hash.slice(1));
   var c = p.get('c') || '', k = (p.get('k') || '').toUpperCase(), n = (p.get('n') || '').slice(0, 32);
+  // Copies this page's link (which carries the monitor) to the clipboard. The old
+  // execCommand path runs synchronously inside the tap, so it works in every browser.
+  function copyLink() {
+    var t = document.createElement('textarea');
+    t.value = location.href; t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.opacity = '0';
+    document.body.appendChild(t); t.select();
+    try { document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(t);
+    if (navigator.clipboard) navigator.clipboard.writeText(location.href).catch(function () {});
+  }
   var ok = /^\d{1,12}$/.test(c) && (k === '' || /^[A-Z0-9]{16}$/.test(k));
   if (ok) {
     var q = 'n=' + encodeURIComponent(n || ('Monitor ' + c)) + '&c=' + c + (k ? '&k=' + k : '');
@@ -69,8 +78,15 @@
     document.getElementById('open').hidden = false;
     document.getElementById('copy').addEventListener('click', function () {
       var b = this;
-      navigator.clipboard.writeText(location.href).then(function () { b.textContent = 'Copied'; });
+      copyLink(); b.textContent = 'Copied';
     });
+    // Download copies the link too: the freshly installed app finds it on the clipboard
+    // and opens straight to this monitor, with nothing to paste.
+    document.getElementById('s1').textContent = 'Install the app';
+    document.getElementById('how').textContent = 'Tap Install, open the downloaded file, and allow the install when your phone asks. When it finishes, tap Open: '
+      + (n || ('Monitor ' + c)) + ' is already set up in the app.';
+    document.getElementById('apk').textContent = 'Install Monitor Viewer';
+    document.getElementById('apk').addEventListener('click', copyLink);
   } else {
     document.getElementById('none').hidden = false;
   }
